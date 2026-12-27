@@ -59,7 +59,7 @@ def search_policy(query, top_k=3):
                 "score": round(cosine(qvec, c["vector"]), 3)} for c in scored[:top_k]]
     for r in results:
         print(f"  [{r['score']}] {r['source']}: {r['text']}")
-    if not results or results[0]["score"] < 0.15:
+    if not results or results[0]["score"] < 0.10:
         return {"found": False, "results": results,
                 "note": "No policy covers this. Say you cannot confirm. Do not invent a rule."}
     return {"found": True, "results": results}
