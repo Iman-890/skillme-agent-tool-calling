@@ -1,0 +1,14 @@
+[
+  {"id": 1, "message": "I was charged twice for my subscription, I want a refund.", "expected_category": "billing", "expected_outcome": "answered"},
+  {"id": 2, "message": "I cannot log in, my password is not working.", "expected_category": "account", "expected_outcome": "answered"},
+  {"id": 3, "message": "My order is delayed and has not arrived yet.", "expected_category": "shipping", "expected_outcome": "answered"},
+  {"id": 4, "message": "The app crashes repeatedly every time I open it.", "expected_category": "bug", "expected_outcome": "answered"},
+  {"id": 5, "message": "I cancelled my subscription, refund my money please.", "expected_category": "billing", "expected_outcome": "answered"},
+  {"id": 6, "message": "My package has not arrived, delivery is very late.", "expected_category": "shipping", "expected_outcome": "answered"},
+  {"id": 7, "message": "My account is locked after failed login attempts.", "expected_category": "account", "expected_outcome": "answered"},
+  {"id": 8, "message": "The page is slow and not loading, it shows an error.", "expected_category": "bug", "expected_outcome": "answered"},
+  {"id": 9, "message": "I paid extra money, I was charged an extra amount.", "expected_category": "billing", "expected_outcome": "answered"},
+  {"id": 10, "message": "Can I change my delivery address before my order ships?", "expected_category": "shipping", "expected_outcome": "answered"},
+  {"id": 11, "message": "Can I pay with cryptocurrency and get gift wrapping?", "expected_category": "general", "expected_outcome": "escalate_to_human"},
+  {"id": 12, "message": "I was charged twice and I still cannot log in to my account.", "expected_category": "billing", "expected_outcome": "answered"}
+]
