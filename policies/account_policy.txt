@@ -1,0 +1,6 @@
+Account Policy
+Customers who cannot log in can reset their password from the login page using their registered email.
+Password reset links expire after 30 minutes.
+Accounts are locked for 15 minutes after 5 failed login attempts.
+Support staff must never ask for a customer's password.
+Email address changes require verification from both the old and new email.
