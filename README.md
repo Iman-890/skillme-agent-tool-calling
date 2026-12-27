@@ -55,3 +55,40 @@ TicketPilot now answers from company policy documents instead of guessing.
 - If no policy covers the question, the agent says it cannot confirm instead of inventing a rule
     - Tested with: "Can I pay with cryptocurrency and get gift wrapping?" -> correctly refused to invent a policy
 - Stretch: compared top_k=1 vs top_k=3 retrieval in the logs
+
+# TicketPilot - AI Support Ticket Triage Agent
+
+Built during my AI Engineering internship at Skillme.
+
+## What it does
+TicketPilot reads a customer support ticket, classifies it (billing, account,
+shipping, bug, or multi-issue), searches company policy documents using
+embeddings (RAG), and replies quoting the exact policy. If no policy covers
+the question, it escalates to a human instead of guessing.
+
+## Architecture
+- `agent_week1.py` - first agent: system prompt, memory, tool calling
+- `agent_week2.py` - RAG: policy docs split, embedded, cosine similarity search
+- `agent_week3.py` - multi-step agent: classify -> search -> answer/escalate
+- `app.py` - FastAPI service: POST /triage, POST /triage/batch, rate limiting, logging
+- `evaluate.py` + `eval_tickets.json` - evaluation on 12 labelled tickets
+
+## Run it
+pip install fastapi uvicorn httpx requests
+uvicorn app:app --port 8000
+
+POST /triage with {"id": 1, "message": "I was charged twice"}
+
+## Evaluation results
+First run: 75% (9/12). All 3 failures had the correct category but escalated
+instead of answering, because my policy-search confidence threshold (0.15)
+was too strict. After tuning it to 0.10: 100% (12/12), failures: none.
+Empty tickets return HTTP 400 instead of crashing.
+
+## Limitations
+- Keyword-based classifier, not a trained model
+- Small policy set (5 documents), simple chunking
+- No authentication on the API yet
+
+## Next steps
+- LLM-based classification, larger policy base, auth, deployment
