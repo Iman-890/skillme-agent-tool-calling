@@ -4,12 +4,11 @@ API_KEY = os.environ["GEMINI_API_KEY"]
 MODEL = "gemini-3.5-flash-lite"
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
-# Tool 1: ek nahi, SARI categories (Parry wala point)
 def classify_ticket(message):
     print(f"[TOOL CALL] classify_ticket({message})")
     text = message.lower()
     rules = {
-        "billing": ["charged", "charge", "payment", "paid", "refund", "money", "subscription"],
+        "billing": ["charged", "charge", "paid", "refund", "money", "subscription"],
         "account": ["log in", "login", "password", "account"],
         "shipping": ["order", "arrived", "delivery", "package", "ships", "delayed", "address"],
         "bug": ["crashes", "not working", "slow", "not loading", "error"],
@@ -17,14 +16,12 @@ def classify_ticket(message):
     found = [c for c, words in rules.items() if any(w in text for w in words)]
     return {"categories": found or ["general"], "issue_count": len(found)}
 
-# Tool 2: refund check
 def check_refund_eligibility(message):
     print(f"[TOOL CALL] check_refund_eligibility({message})")
     text = message.lower()
     ok = any(w in text for w in ["charged twice", "paid twice", "cancelled", "wrong size", "extra"])
     return {"refund_eligible": ok, "reason": "Duplicate/extra charge or valid request" if ok else "Needs manual review"}
 
-# Tool 3: handoff, dusra masla ghayab nahi hoga
 def create_handoff(categories, message):
     print(f"[TOOL CALL] create_handoff({categories})")
     primary = categories[0] if categories else "general"
@@ -56,13 +53,13 @@ def run_agent(ticket):
     contents = [{"role": "user", "parts": [{"text": prompt}]}]
     trace = []
     for step in range(5):
-        for attempt in range(5):
+        for attempt in range(6):
             r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
                               json={"contents": contents, "tools": TOOLS}, timeout=60)
-            if r.status_code != 503:
+            if r.status_code not in (429, 503):
                 break
-            print("Gemini busy (503), retrying...")
-            time.sleep(10)
+            print(f"Gemini busy ({r.status_code}), waiting 30s and retrying...")
+            time.sleep(30)
         r.raise_for_status()
         content = r.json()["candidates"][0]["content"]
         contents.append(content)
@@ -86,7 +83,10 @@ def run_agent(ticket):
 if __name__ == "__main__":
     with open("tickets.json") as f:
         tickets = json.load(f)
-    results = [run_agent(t) for t in tickets]
+    results = []
+    for t in tickets:
+        results.append(run_agent(t))
+        time.sleep(5)
     with open("results.json", "w") as f:
         json.dump(results, f, indent=2)
     print("\nDone. Saved results.json")
