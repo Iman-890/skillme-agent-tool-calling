@@ -56,7 +56,7 @@ def run_agent(ticket):
     contents = [{"role": "user", "parts": [{"text": prompt}]}]
     trace = []
     for step in range(5):
-            for attempt in range(5):
+        for attempt in range(5):
             r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
                               json={"contents": contents, "tools": TOOLS}, timeout=60)
             if r.status_code != 503:
