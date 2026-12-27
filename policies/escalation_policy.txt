@@ -1,0 +1,5 @@
+Escalation Policy
+Tickets with two or more issues must keep all issues in the handoff note; secondary issues are never dropped.
+Billing disputes above 100 dollars are escalated to a human billing specialist.
+Angry customers or legal threats are escalated to a human agent immediately.
+If no policy covers a question, the agent must say it cannot confirm instead of inventing a rule.
