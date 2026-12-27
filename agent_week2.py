@@ -1,4 +1,4 @@
-import os, json, requests
+import os, json, time, requests
 
 API_KEY = os.environ["GEMINI_API_KEY"]
 MODEL = "gemini-3.5-flash-lite"
@@ -56,8 +56,13 @@ def run_agent(ticket):
     contents = [{"role": "user", "parts": [{"text": prompt}]}]
     trace = []
     for step in range(5):
-        r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
-                          json={"contents": contents, "tools": TOOLS}, timeout=60)
+            for attempt in range(5):
+            r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
+                              json={"contents": contents, "tools": TOOLS}, timeout=60)
+            if r.status_code != 503:
+                break
+            print("Gemini busy (503), retrying...")
+            time.sleep(10)
         r.raise_for_status()
         content = r.json()["candidates"][0]["content"]
         contents.append(content)
