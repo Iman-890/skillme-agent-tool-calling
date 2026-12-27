@@ -1,0 +1,28 @@
+name: Run Agent Week 4
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests fastapi uvicorn httpx
+      - name: Test live API endpoint
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          uvicorn app:app --port 8000 &
+          sleep 5
+          curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" -d '{"id": 1, "message": "I was charged twice and cannot log in"}'
+          echo ""
+          curl -s -X POST http://127.0.0.1:8000/triage -H "Content-Type: application/json" -d '{"id": 2, "message": ""}'
+          echo ""
+      - name: Run evaluation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python evaluate.py
