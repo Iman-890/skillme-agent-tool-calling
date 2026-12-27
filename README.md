@@ -27,3 +27,19 @@ AGENT: Customer C001 is Ali Khan from Lahore, and he is on the Premium plan.
 USER: Where is my order 999?
 TOOL CALL: get_order_status({'order_id': '999'}) -> {'error': 'Order not found'}
 AGENT: I'm sorry, I couldn't find any information for order 999.
+
+## Week 2: Multi-Tool Agent Loop
+
+TicketPilot now processes 12 support tickets from `tickets.json` in a loop (max 5 tool steps per ticket).
+
+Tools:
+- `classify_ticket` - returns ALL matching categories, not just one
+- `check_refund_eligibility` - checks refund for billing tickets
+- `create_handoff` - primary queue + secondary issues, so a second issue is never lost in handoff
+
+Advanced handling:
+- Multi-issue tickets (e.g. "charged twice and cannot log in") are split into primary + secondary queues
+- Retries on Gemini 429/503 errors
+- Local fallback so no ticket is lost if the API is unavailable
+
+Result: 12/12 tickets processed.
