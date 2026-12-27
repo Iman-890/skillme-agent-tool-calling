@@ -44,6 +44,20 @@ FUNCTIONS = {"classify_ticket": classify_ticket,
              "check_refund_eligibility": check_refund_eligibility,
              "create_handoff": create_handoff}
 
+def fallback(ticket, trace):
+    print("[FALLBACK] Gemini unavailable, using local tools so no ticket is lost.")
+    c = classify_ticket(ticket["message"])
+    trace.append({"tool": "classify_ticket", "result": c})
+    if "billing" in c["categories"]:
+        r = check_refund_eligibility(ticket["message"])
+        trace.append({"tool": "check_refund_eligibility", "result": r})
+    h = create_handoff(c["categories"], ticket["message"])
+    trace.append({"tool": "create_handoff", "result": h})
+    reply = f"Thanks {ticket['customer']}, we received your ticket. Primary queue: {h['primary_queue']}. Secondary issues preserved: {h['secondary_issues'] or 'none'}."
+    print(f"Agent: {reply}")
+    return {"id": ticket["id"], "customer": ticket["customer"], "message": ticket["message"],
+            "tools_used": trace, "reply": reply}
+
 def run_agent(ticket):
     print(f"\n--- Ticket {ticket['id']} ({ticket['customer']}): {ticket['message']}")
     prompt = ("You are TicketPilot. First call classify_ticket. If billing is a category, "
@@ -52,30 +66,34 @@ def run_agent(ticket):
               f"Ticket: {ticket['message']}")
     contents = [{"role": "user", "parts": [{"text": prompt}]}]
     trace = []
-    for step in range(5):
-        for attempt in range(6):
-            r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
-                              json={"contents": contents, "tools": TOOLS}, timeout=60)
-            if r.status_code not in (429, 503):
-                break
-            print(f"Gemini busy ({r.status_code}), waiting 30s and retrying...")
-            time.sleep(30)
-        r.raise_for_status()
-        content = r.json()["candidates"][0]["content"]
-        contents.append(content)
-        calls = [p["functionCall"] for p in content.get("parts", []) if "functionCall" in p]
-        if not calls:
-            answer = "".join(p.get("text", "") for p in content.get("parts", []))
-            print(f"Agent: {answer}")
-            return {"id": ticket["id"], "customer": ticket["customer"], "message": ticket["message"],
-                    "tools_used": trace, "reply": answer}
-        parts = []
-        for call in calls:
-            result = FUNCTIONS[call["name"]](**call.get("args", {}))
-            print(f"[TOOL RESULT] {result}")
-            trace.append({"tool": call["name"], "result": result})
-            parts.append({"functionResponse": {"name": call["name"], "response": {"result": result}}})
-        contents.append({"role": "user", "parts": parts})
+    try:
+        for step in range(5):
+            for attempt in range(4):
+                r = requests.post(URL, headers={"x-goog-api-key": API_KEY, "Content-Type": "application/json"},
+                                  json={"contents": contents, "tools": TOOLS}, timeout=60)
+                if r.status_code not in (429, 503):
+                    break
+                print(f"Gemini busy ({r.status_code}), waiting 20s and retrying...")
+                time.sleep(20)
+            r.raise_for_status()
+            content = r.json()["candidates"][0]["content"]
+            contents.append(content)
+            calls = [p["functionCall"] for p in content.get("parts", []) if "functionCall" in p]
+            if not calls:
+                answer = "".join(p.get("text", "") for p in content.get("parts", []))
+                print(f"Agent: {answer}")
+                return {"id": ticket["id"], "customer": ticket["customer"], "message": ticket["message"],
+                        "tools_used": trace, "reply": answer}
+            parts = []
+            for call in calls:
+                result = FUNCTIONS[call["name"]](**call.get("args", {}))
+                print(f"[TOOL RESULT] {result}")
+                trace.append({"tool": call["name"], "result": result})
+                parts.append({"functionResponse": {"name": call["name"], "response": {"result": result}}})
+            contents.append({"role": "user", "parts": parts})
+    except Exception as e:
+        print(f"[ERROR] {e}")
+        return fallback(ticket, trace)
     print("Agent: Stopped after 5 steps (safety limit).")
     return {"id": ticket["id"], "customer": ticket["customer"], "message": ticket["message"],
             "tools_used": trace, "reply": "Stopped after 5 steps (safety limit)."}
@@ -89,4 +107,4 @@ if __name__ == "__main__":
         time.sleep(5)
     with open("results.json", "w") as f:
         json.dump(results, f, indent=2)
-    print("\nDone. Saved results.json")
+    print(f"\nDone. Processed {len(results)}/{len(tickets)} tickets. Saved results.json")
