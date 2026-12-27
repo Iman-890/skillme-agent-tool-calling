@@ -1,0 +1,14 @@
+[
+  {"id": 1, "customer": "Parry Test", "message": "My card was charged twice and now I cannot log in to my account."},
+  {"id": 2, "customer": "Ali", "message": "I was charged for my subscription but I cancelled it last week. I want a refund."},
+  {"id": 3, "customer": "Sara", "message": "My order has not arrived yet. It was supposed to come 3 days ago."},
+  {"id": 4, "customer": "Ahmed", "message": "The app crashes every time I open the payment page."},
+  {"id": 5, "customer": "Fatima", "message": "I forgot my password and the reset email is not coming."},
+  {"id": 6, "customer": "Bilal", "message": "I paid twice for the same order and my package is also delayed."},
+  {"id": 7, "customer": "Ayesha", "message": "The checkout button is not working on my phone."},
+  {"id": 8, "customer": "Usman", "message": "Can I get a refund? I ordered the wrong size."},
+  {"id": 9, "customer": "Hira", "message": "My delivery address is wrong, I need to change it before it ships."},
+  {"id": 10, "customer": "Zain", "message": "I cannot log in and my account shows a payment error."},
+  {"id": 11, "customer": "Mahnoor", "message": "The website is very slow and images are not loading."},
+  {"id": 12, "customer": "Hamza", "message": "I was charged extra money and I want to know why."}
+]
