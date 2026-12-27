@@ -43,3 +43,15 @@ Advanced handling:
 - Local fallback so no ticket is lost if the API is unavailable
 
 Result: 12/12 tickets processed.
+## Week 3: RAG for Policy-Grounded Replies
+
+TicketPilot now answers from company policy documents instead of guessing.
+
+- 5 policy files in `policies/`: refund, shipping, account, warranty, escalation
+- Policies are chunked line by line, each chunk keeps its source filename as metadata
+- Chunks are embedded and cached in `embeddings_cache.json` (hash-keyed, so re-running does not re-embed unchanged text)
+- New tool `search_policy(query, top_k=3)` retrieves the most relevant policy chunks by cosine similarity
+- The agent must call `search_policy` before answering, quote the exact rule, and cite the source file
+- If no policy covers the question, the agent says it cannot confirm instead of inventing a rule
+    - Tested with: "Can I pay with cryptocurrency and get gift wrapping?" -> correctly refused to invent a policy
+- Stretch: compared top_k=1 vs top_k=3 retrieval in the logs
